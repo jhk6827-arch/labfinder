@@ -85,6 +85,7 @@ docs/
   DEPLOYMENT.md              Supabase·환경변수·Vercel·E2E 재현 문서
   E2E-TEST-REPORT.md         운영 배포 대상 E2E 결과 보고서
   e2e-test-summary.json      최종 E2E 실행 메타데이터(학급 코드 포함)
+  IDEAS.md                   추가 기능 아이디어 메모(명예의 전당, 위치 맞히기 게임)
   screenshots/               최종 E2E가 실제 운영 URL에서 캡처한 12장
 playwright.config.ts         E2E 설정 (로컬 서버 자동 기동 또는 외부 URL)
 ```
