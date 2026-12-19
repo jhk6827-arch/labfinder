@@ -338,7 +338,7 @@ export default function LayoutEditor({
     const count = usage[location.id] ?? 0;
     if (count > 0) {
       setPanelError(
-        `기자재가 ${count}개 연결된 위치는 삭제할 수 없습니다. 기자재를 다른 위치로 이동하거나 삭제한 뒤 다시 시도해주세요. 대신 비활성으로 전환할 수 있습니다.`,
+        `기자재가 ${count}개 연결된 위치는 삭제할 수 없습니다. 기자재를 다른 위치로 이동하거나 삭제한 뒤 다시 시도해주세요.`,
       );
       return;
     }

@@ -8,106 +8,6 @@
 -- gen_random_uuid()는 PostgreSQL 13+ 내장 함수이므로 별도 확장이 필요 없다.
 
 -- ---------------------------------------------------------------------------
--- 1. 공통 헬퍼 함수 (RLS/RPC보다 먼저 생성)
--- ---------------------------------------------------------------------------
-
--- 교사 판별: Supabase email/password 등 비익명 인증 + email 클레임이 있는 사용자.
--- 익명 학생 세션은 is_anonymous=true 이므로 교사 권한을 얻을 수 없다.
-create or replace function public.is_teacher()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select auth.uid() is not null
-     and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
-     and coalesce(auth.jwt() ->> 'role', '') = 'authenticated'
-     and nullif(auth.jwt() ->> 'email', '') is not null;
-$$;
-
-comment on function public.is_teacher() is
-  '현재 JWT가 교사(비익명 email 인증)인지 반환. 학생 익명 세션은 false.';
-
--- 현재 사용자가 해당 학급의 교사인지 확인 (RLS 정책에서 사용)
-create or replace function public.is_class_teacher(p_class_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p_class_id is not null
-     and public.is_teacher()
-     and exists (
-       select 1
-       from public.classes c
-       where c.id = p_class_id
-         and c.teacher_id = auth.uid()
-     );
-$$;
-
--- 현재 사용자가 class_members로 연결된 학급인지 확인 (RLS 정책에서 사용)
-create or replace function public.is_class_member(p_class_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p_class_id is not null
-     and auth.uid() is not null
-     and exists (
-       select 1
-       from public.class_members m
-       where m.class_id = p_class_id
-         and m.user_id = auth.uid()
-     );
-$$;
-
--- 현재 사용자의 학급 내 학생 id. 학급 구성원이 아니면 null.
-create or replace function public.current_student_id(p_class_id uuid)
-returns uuid
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select m.student_id
-  from public.class_members m
-  where m.class_id = p_class_id
-    and m.user_id = auth.uid()
-  limit 1;
-$$;
-
--- 스토리지 경로 첫 폴더 등을 uuid로 안전하게 변환 (잘못된 경로에서 캐스팅 오류 방지)
-create or replace function public.try_uuid(p_text text)
-returns uuid
-language plpgsql
-immutable
-set search_path = ''
-as $$
-begin
-  return p_text::uuid;
-exception
-  when others then
-    return null;
-end;
-$$;
-
--- updated_at 자동 갱신 트리거 함수
-create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  new.updated_at := now();
-  return new;
-end;
-$$;
-
--- ---------------------------------------------------------------------------
 -- 2. 테이블
 -- ---------------------------------------------------------------------------
 
@@ -297,6 +197,106 @@ create index if not exists equipment_photos_equipment_id_idx
 create unique index if not exists equipment_photos_one_representative_idx
   on public.equipment_photos(equipment_id)
   where is_representative;
+
+-- ---------------------------------------------------------------------------
+-- 1. 공통 헬퍼 함수 (RLS/RPC보다 먼저 생성)
+-- ---------------------------------------------------------------------------
+
+-- 교사 판별: Supabase email/password 등 비익명 인증 + email 클레임이 있는 사용자.
+-- 익명 학생 세션은 is_anonymous=true 이므로 교사 권한을 얻을 수 없다.
+create or replace function public.is_teacher()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select auth.uid() is not null
+     and coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+     and coalesce(auth.jwt() ->> 'role', '') = 'authenticated'
+     and nullif(auth.jwt() ->> 'email', '') is not null;
+$$;
+
+comment on function public.is_teacher() is
+  '현재 JWT가 교사(비익명 email 인증)인지 반환. 학생 익명 세션은 false.';
+
+-- 현재 사용자가 해당 학급의 교사인지 확인 (RLS 정책에서 사용)
+create or replace function public.is_class_teacher(p_class_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_class_id is not null
+     and public.is_teacher()
+     and exists (
+       select 1
+       from public.classes c
+       where c.id = p_class_id
+         and c.teacher_id = auth.uid()
+     );
+$$;
+
+-- 현재 사용자가 class_members로 연결된 학급인지 확인 (RLS 정책에서 사용)
+create or replace function public.is_class_member(p_class_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_class_id is not null
+     and auth.uid() is not null
+     and exists (
+       select 1
+       from public.class_members m
+       where m.class_id = p_class_id
+         and m.user_id = auth.uid()
+     );
+$$;
+
+-- 현재 사용자의 학급 내 학생 id. 학급 구성원이 아니면 null.
+create or replace function public.current_student_id(p_class_id uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select m.student_id
+  from public.class_members m
+  where m.class_id = p_class_id
+    and m.user_id = auth.uid()
+  limit 1;
+$$;
+
+-- 스토리지 경로 첫 폴더 등을 uuid로 안전하게 변환 (잘못된 경로에서 캐스팅 오류 방지)
+create or replace function public.try_uuid(p_text text)
+returns uuid
+language plpgsql
+immutable
+set search_path = ''
+as $$
+begin
+  return p_text::uuid;
+exception
+  when others then
+    return null;
+end;
+$$;
+
+-- updated_at 자동 갱신 트리거 함수
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- 3. 무결성 트리거

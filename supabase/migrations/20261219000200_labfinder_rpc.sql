@@ -307,6 +307,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_class public.classes%rowtype;
+  v_location public.locations%rowtype;
   v_equipment public.equipment%rowtype;
   v_student public.students%rowtype;
   v_is_teacher boolean;
@@ -349,29 +350,52 @@ begin
       using errcode = 'LF403';
   end if;
 
-  -- 위치 검증: 학급의 lab에 속해야 한다. 학생은 활성 위치만 사용할 수 있다.
+  -- 위치 검증: 학급의 lab에 속한 '세부 수납공간'(storage)이어야 하며,
+  -- 하위 위치가 없는 리프(leaf)여야 한다. 학생은 활성 위치만 사용할 수 있다.
   if p_location_id is null then
     raise exception '보관 위치를 선택해주세요.' using errcode = 'LF422';
   end if;
 
-  if not exists (
-    select 1
-    from public.locations l
-    where l.id = p_location_id
-      and l.lab_id = v_class.lab_id
-  ) then
+  select * into v_location
+  from public.locations l
+  where l.id = p_location_id
+    and l.lab_id = v_class.lab_id;
+
+  if not found then
     raise exception '보관 위치가 이 학급의 실험실에 속하지 않습니다.'
       using errcode = 'LF422';
   end if;
 
-  if not v_is_teacher and not exists (
-    select 1
-    from public.locations l
-    where l.id = p_location_id
-      and l.active
-  ) then
-    raise exception '비활성화된 위치입니다. 다른 위치를 선택해주세요.'
+  if v_location.kind <> 'storage' then
+    raise exception '기자재는 세부 수납공간에만 보관할 수 있습니다. 수납공간을 선택해주세요.'
       using errcode = 'LF422';
+  end if;
+
+  if exists (
+    select 1
+    from public.locations child
+    where child.parent_id = v_location.id
+  ) then
+    raise exception '하위 위치가 있는 곳에는 보관할 수 없습니다. 세부 수납공간을 선택해주세요.'
+      using errcode = 'LF422';
+  end if;
+
+  if not v_location.active then
+    if not v_is_teacher then
+      raise exception '비활성화된 위치입니다. 다른 위치를 선택해주세요.'
+        using errcode = 'LF422';
+    end if;
+    -- 교사가 기존 자료를 수정하면서 이미 저장된 비활성 위치를 그대로 유지하는 것만 허용한다.
+    if p_equipment_id is null or not exists (
+      select 1
+      from public.equipment e
+      where e.id = p_equipment_id
+        and e.class_id = p_class_id
+        and e.location_id = p_location_id
+    ) then
+      raise exception '비활성화된 위치로는 이동할 수 없습니다. 다른 위치를 선택해주세요.'
+        using errcode = 'LF422';
+    end if;
   end if;
 
   if p_name is null or btrim(p_name) = '' then

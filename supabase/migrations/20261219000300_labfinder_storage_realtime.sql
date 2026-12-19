@@ -23,13 +23,13 @@ for all to authenticated
 using (
   bucket_id = 'equipment-photos'
   and public.is_class_teacher(
-    public.try_uuid((storage.foldername(name))[1])
+    public.try_uuid((storage.foldername(storage.objects.name))[1])
   )
 )
 with check (
   bucket_id = 'equipment-photos'
   and public.is_class_teacher(
-    public.try_uuid((storage.foldername(name))[1])
+    public.try_uuid((storage.foldername(storage.objects.name))[1])
   )
 );
 
@@ -40,7 +40,7 @@ for select to authenticated
 using (
   bucket_id = 'equipment-photos'
   and public.is_class_member(
-    public.try_uuid((storage.foldername(name))[1])
+    public.try_uuid((storage.foldername(storage.objects.name))[1])
   )
 );
 
@@ -52,12 +52,12 @@ for insert to authenticated
 with check (
   bucket_id = 'equipment-photos'
   and public.is_class_member(
-    public.try_uuid((storage.foldername(name))[1])
+    public.try_uuid((storage.foldername(storage.objects.name))[1])
   )
   and not exists (
     select 1
     from public.classes c
-    where c.id = public.try_uuid((storage.foldername(name))[1])
+    where c.id = public.try_uuid((storage.foldername(storage.objects.name))[1])
       and c.archived
   )
 );
@@ -72,7 +72,7 @@ using (
   and exists (
     select 1
     from public.labs l
-    where l.id = public.try_uuid((storage.foldername(name))[1])
+    where l.id = public.try_uuid((storage.foldername(storage.objects.name))[1])
       and l.teacher_id = auth.uid()
   )
 )
@@ -82,7 +82,7 @@ with check (
   and exists (
     select 1
     from public.labs l
-    where l.id = public.try_uuid((storage.foldername(name))[1])
+    where l.id = public.try_uuid((storage.foldername(storage.objects.name))[1])
       and l.teacher_id = auth.uid()
   )
 );
@@ -96,7 +96,7 @@ using (
   and exists (
     select 1
     from public.classes c
-    where c.lab_id = public.try_uuid((storage.foldername(name))[1])
+    where c.lab_id = public.try_uuid((storage.foldername(storage.objects.name))[1])
       and public.is_class_member(c.id)
   )
 );

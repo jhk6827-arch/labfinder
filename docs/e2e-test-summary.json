@@ -1,0 +1,62 @@
+{
+  "runAt": "2026-12-19T06:29:46.534Z",
+  "baseUrl": "https://labfinder-rho.vercel.app",
+  "classA": {
+    "name": "E2E 2학년 A CH6W",
+    "code": "HWY188"
+  },
+  "classB": {
+    "name": "E2E 2학년 B CH6W",
+    "code": "NJW8HB"
+  },
+  "teacherEmail": "teacher1@labfinder.app",
+  "students": [
+    {
+      "class": "A",
+      "number": "101",
+      "name": "김학생"
+    },
+    {
+      "class": "A",
+      "number": "102",
+      "name": "박학생"
+    },
+    {
+      "class": "B",
+      "number": "201",
+      "name": "이학생"
+    }
+  ],
+  "equipment": [
+    {
+      "name": "스포이트",
+      "category": "실험 도구",
+      "location": "실험대 1 > 왼쪽 서랍"
+    },
+    {
+      "name": "비커 200mL",
+      "category": "측정·관찰 도구",
+      "location": "실험대 1 > 왼쪽 서랍"
+    },
+    {
+      "name": "시험관 10개",
+      "category": "실험 도구",
+      "location": "실험대 1 > 왼쪽 서랍"
+    }
+  ],
+  "safetyNote": "스포이트를 사용할 때는 고무 부분을 꺾지 말고, 사용 후 물로 씻어 제자리에 보관합니다.",
+  "screenshots": [
+    "01-teacher-dashboard.png",
+    "02-teacher-layout-editor.png",
+    "03-teacher-item-editor.png",
+    "04-teacher-realtime-feed.png",
+    "05-student-join-mobile.png",
+    "06-student-location-picker-mobile.png",
+    "07-student-equipment-form-mobile.png",
+    "08-student-find-results-mobile.png",
+    "09-student-location-lookup-mobile.png",
+    "10-student-detail-safety-mobile.png",
+    "11-student-isolation-class-b-mobile.png",
+    "12-teacher-class-b-isolation.png"
+  ]
+}

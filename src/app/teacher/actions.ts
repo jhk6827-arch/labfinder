@@ -502,14 +502,22 @@ export async function saveLayoutAction(
     // 기존 위치와 삭제 대상 계산
     const { data: existingRows, error: existingError } = await supabase
       .from('locations')
-      .select('id,parent_id')
+      .select('id,parent_id,kind,name,active')
       .eq('lab_id', labId);
 
     if (existingError) {
       return { ok: false, error: '기존 배치도를 불러오지 못했습니다. 다시 시도해주세요.' };
     }
 
-    const existing = (existingRows ?? []) as { id: UUID; parent_id: UUID | null }[];
+    type ExistingLocationRow = {
+      id: UUID;
+      parent_id: UUID | null;
+      kind: string;
+      name: string;
+      active: boolean;
+    };
+    const existing = (existingRows ?? []) as ExistingLocationRow[];
+    const existingById = new Map(existing.map((row) => [row.id, row]));
     const existingIds = new Set(existing.map((row) => row.id));
     const requestedDeletes = uniqueIds(input.deletedIds).filter((id) =>
       existingIds.has(id),
@@ -565,43 +573,147 @@ export async function saveLayoutAction(
       }
     }
 
-    // 기자재가 연결된 위치는 삭제 차단 (모든 학급 공통)
-    if (deleteClosure.size) {
-      const { data: classRows, error: classError } = await supabase
-        .from('classes')
-        .select('id')
-        .eq('lab_id', labId);
-      if (classError) {
-        return { ok: false, error: '학급 정보를 확인하지 못했습니다. 다시 시도해주세요.' };
-      }
-      const classIds = ((classRows ?? []) as { id: UUID }[]).map((row) => row.id);
-      if (classIds.length) {
-        const { data: usedRows, error: usedError } = await supabase
-          .from('equipment')
-          .select('location_id')
-          .in('class_id', classIds)
-          .in('location_id', [...deleteClosure]);
-        if (usedError) {
+    // 공통 위치 계층 규칙(서버 검증):
+    //   * 최상위는 가구(furniture) 또는 구역(zone)
+    //   * 하위 위치는 수납공간(storage)이며 최대 2단계
+    //   * 수납공간(storage)은 자식을 가질 수 없다 (기자재 보관은 리프 storage에만)
+    const effectiveLocations = new Map<
+      UUID,
+      { parent_id: UUID | null; kind: string; name: string; active: boolean }
+    >();
+    for (const row of existing) {
+      effectiveLocations.set(row.id, {
+        parent_id: row.parent_id,
+        kind: row.kind,
+        name: row.name,
+        active: row.active,
+      });
+    }
+    for (const item of kept) {
+      effectiveLocations.set(item.id, {
+        parent_id: item.parent_id,
+        kind: item.kind,
+        name: item.name,
+        active: item.active,
+      });
+    }
+    for (const deletedId of deleteClosure) effectiveLocations.delete(deletedId);
+
+    for (const [locationId, row] of effectiveLocations) {
+      if (!row.parent_id) {
+        if (row.kind === 'storage') {
           return {
             ok: false,
-            error: '기자재 연결 현황을 확인하지 못해 삭제를 진행할 수 없습니다. 다시 시도해주세요.',
+            error: `'${row.name}' 수납공간은 가구 또는 구역 아래에 추가해주세요. 최상위에는 가구·구역만 둘 수 있습니다.`,
           };
         }
-        const blockedIds = new Set(
-          ((usedRows ?? []) as { location_id: UUID }[]).map((row) => row.location_id),
-        );
-        if (blockedIds.size) {
-          const blockedNames = existing
-            .filter((row) => blockedIds.has(row.id))
-            .map((row) => keptById.get(row.id)?.name ?? cleaned.find((c) => c.id === row.id)?.name)
-            .filter(Boolean);
+        continue;
+      }
+      if (row.kind !== 'storage') {
+        return {
+          ok: false,
+          error: `'${row.name}' 위치는 가구·구역 아래의 수납공간이어야 합니다.`,
+        };
+      }
+      const parent = effectiveLocations.get(row.parent_id);
+      if (!parent || parent.parent_id) {
+        return {
+          ok: false,
+          error: `'${row.name}' 수납공간의 상위 위치가 올바르지 않습니다. 가구·구역 아래에만 수납공간을 둘 수 있습니다.`,
+        };
+      }
+      if (parent.kind === 'storage') {
+        return {
+          ok: false,
+          error: `'${parent.name}' 수납공간 아래에는 다른 수납공간을 추가할 수 없습니다.`,
+        };
+      }
+      if (locationId === row.parent_id) {
+        return { ok: false, error: '위치 계층이 올바르지 않습니다.' };
+      }
+    }
+
+    // 학급 전체 기자재의 위치별 직접 연결 수를 구한다 (모든 학급 공통 배치도).
+    const { data: classRows, error: classError } = await supabase
+      .from('classes')
+      .select('id')
+      .eq('lab_id', labId);
+    if (classError) {
+      return { ok: false, error: '학급 정보를 확인하지 못했습니다. 다시 시도해주세요.' };
+    }
+    const classIds = ((classRows ?? []) as { id: UUID }[]).map((row) => row.id);
+    const directUsage = new Map<UUID, number>();
+    if (classIds.length) {
+      const { data: usedRows, error: usedError } = await supabase
+        .from('equipment')
+        .select('location_id')
+        .in('class_id', classIds);
+      if (usedError) {
+        return {
+          ok: false,
+          error: '기자재 연결 현황을 확인하지 못해 배치도를 저장할 수 없습니다. 다시 시도해주세요.',
+        };
+      }
+      for (const row of (usedRows ?? []) as { location_id: UUID }[]) {
+        if (!row.location_id) continue;
+        directUsage.set(row.location_id, (directUsage.get(row.location_id) ?? 0) + 1);
+      }
+    }
+
+    const effectiveChildren = new Map<UUID, UUID[]>();
+    for (const [locationId, row] of effectiveLocations) {
+      if (!row.parent_id || !effectiveLocations.has(row.parent_id)) continue;
+      const list = effectiveChildren.get(row.parent_id) ?? [];
+      list.push(locationId);
+      effectiveChildren.set(row.parent_id, list);
+    }
+    const subtreeUsage = (rootId: UUID): number => {
+      let total = 0;
+      const stack = [rootId];
+      const visited = new Set<UUID>();
+      while (stack.length) {
+        const current = stack.pop() as UUID;
+        if (visited.has(current)) continue;
+        visited.add(current);
+        total += directUsage.get(current) ?? 0;
+        for (const childId of effectiveChildren.get(current) ?? []) stack.push(childId);
+      }
+      return total;
+    };
+
+    // 기자재가 연결된 위치(하위 포함)는 비활성화 차단
+    for (const item of kept) {
+      const previous = existingById.get(item.id);
+      const wasActive = previous ? previous.active : true;
+      if (item.active === false && wasActive) {
+        const count = subtreeUsage(item.id);
+        if (count > 0) {
           return {
             ok: false,
             error:
-              `기자재가 연결된 위치${blockedNames.length ? `(${blockedNames.join(', ')})` : ''}는 삭제할 수 없습니다. ` +
-              '기자재를 다른 위치로 이동하거나 삭제한 뒤 다시 정리해주세요. 대신 비활성으로 전환할 수 있습니다.',
+              `'${item.name}' 위치에 연결된 기자재가 ${count}개 있어 비활성화할 수 없습니다. ` +
+              '기자재를 다른 위치로 이동하거나 삭제한 뒤 다시 시도해주세요.',
           };
         }
+      }
+    }
+
+    // 기자재가 연결된 위치는 삭제 차단 (모든 학급 공통)
+    if (deleteClosure.size) {
+      const blockedIds = new Set(
+        [...deleteClosure].filter((id) => (directUsage.get(id) ?? 0) > 0),
+      );
+      if (blockedIds.size) {
+        const blockedNames = existing
+          .filter((row) => blockedIds.has(row.id))
+          .map((row) => keptById.get(row.id)?.name ?? existingById.get(row.id)?.name)
+          .filter(Boolean);
+        return {
+          ok: false,
+          error:
+            `기자재가 연결된 위치${blockedNames.length ? `(${blockedNames.join(', ')})` : ''}는 삭제할 수 없습니다. ` +
+            '기자재를 다른 위치로 이동하거나 삭제한 뒤 다시 정리해주세요.',
+        };
       }
     }
 

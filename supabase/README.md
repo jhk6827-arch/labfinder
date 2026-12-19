@@ -1,6 +1,6 @@
 # 랩파인더(LabFinder) P0 Supabase 구현
 
-이 디렉터리는 **Supabase hosted PostgreSQL에서 바로 실행 가능한 SQL**과 로컬 개발 설정만 포함한다. Next.js 앱 소스는 포함하지 않는다.
+이 디렉터리는 **Supabase hosted PostgreSQL에서 바로 실행 가능한 SQL**과 로컬 개발 설정을 포함한다. Next.js 앱 소스는 저장소 루트의 `src/`에 있으며, 전체 재현 절차는 루트의 `docs/DEPLOYMENT.md`를 참고한다.
 
 ## 파일 구성
 
@@ -43,7 +43,7 @@ supabase status     # API URL, anon key 확인
 
 ## 2. Next.js 환경변수 (`@supabase/ssr`)
 
-앱 루트의 `.env.local`에 설정한다. 이 저장소에는 앱 파일을 만들지 않았다.
+앱 루트의 `.env.local`에 설정한다. 템플릿은 루트의 `.env.example`에 있다.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co

@@ -107,6 +107,7 @@ export function StudentApp({ initialWorkspace }: StudentAppProps) {
     const supabase = createClient();
     let active = true;
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    let channel: ReturnType<ReturnType<typeof createClient>['channel']> | null = null;
 
     const scheduleRefresh = () => {
       if (!active) return;
@@ -116,26 +117,38 @@ export function StudentApp({ initialWorkspace }: StudentAppProps) {
       }, 350);
     };
 
-    const channel = supabase
-      .channel(`student-equipment-${identity.classId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'equipment',
-          filter: `class_id=eq.${identity.classId}`,
-        },
-        scheduleRefresh,
-      )
-      .subscribe((status: string) => {
+    // 세션 복원 전에 구독하면 익명 API 키로 조인되어 거부되므로 토큰 확정 후 구독한다.
+    const start = async () => {
+      try {
+        await supabase.auth.getSession();
         if (!active) return;
-        if (status === 'SUBSCRIBED') setConnection('online');
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          setConnection('unstable');
-        }
-        if (status === 'CLOSED') setConnection('offline');
-      });
+        await supabase.realtime.setAuth();
+        if (!active) return;
+        channel = supabase
+          .channel(`student-equipment-${identity.classId}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'equipment',
+              filter: `class_id=eq.${identity.classId}`,
+            },
+            scheduleRefresh,
+          )
+          .subscribe((status: string) => {
+            if (!active) return;
+            if (status === 'SUBSCRIBED') setConnection('online');
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              setConnection('unstable');
+            }
+            if (status === 'CLOSED') setConnection('offline');
+          });
+      } catch {
+        if (active) setConnection('unstable');
+      }
+    };
+    void start();
 
     const handleOnline = () => {
       setOnline(true);
@@ -157,7 +170,7 @@ export function StudentApp({ initialWorkspace }: StudentAppProps) {
       if (refreshTimer) clearTimeout(refreshTimer);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [identity.classId, refreshFindData]);
 

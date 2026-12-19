@@ -234,6 +234,7 @@ export default function TeacherDashboard({ workspace, data, dataError }: Props) 
     let active = true;
     let syncTimer: ReturnType<typeof setTimeout> | null = null;
     let supabase: ReturnType<typeof createClient> | null = null;
+    let channel: ReturnType<ReturnType<typeof createClient>['channel']> | null = null;
 
     const scheduleSync = () => {
       if (syncTimer) clearTimeout(syncTimer);
@@ -341,75 +342,80 @@ export default function TeacherDashboard({ workspace, data, dataError }: Props) 
       }
     };
 
-    try {
-      supabase = createClient();
-      setRealtimeStatus('connecting');
-      const channel = supabase
-        .channel(`teacher-feed:${classId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'equipment',
-            filter: `class_id=eq.${classId}`,
-          },
-          (payload: { eventType: string; new: unknown; old: unknown }) => {
+    // 페이지 새로고침 직후에는 세션 복원보다 구독이 먼저 나가 익명 토큰으로
+    // 거부될 수 있으므로, 세션과 Realtime 토큰을 확정한 뒤 구독한다.
+    const start = async () => {
+      try {
+        supabase = createClient();
+        setRealtimeStatus('connecting');
+        await supabase.auth.getSession();
+        if (!active) return;
+        await supabase.realtime.setAuth();
+        if (!active) return;
+        channel = supabase
+          .channel(`teacher-feed:${classId}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'equipment',
+              filter: `class_id=eq.${classId}`,
+            },
+            (payload: { eventType: string; new: unknown; old: unknown }) => {
+              if (!active) return;
+              const newRow = payload.new as { id?: unknown } | null;
+              const oldRow = payload.old as { id?: unknown } | null;
+              const rowId =
+                typeof newRow?.id === 'string'
+                  ? newRow.id
+                  : typeof oldRow?.id === 'string'
+                    ? oldRow.id
+                    : null;
+              if (!rowId) {
+                scheduleSync();
+                return;
+              }
+              if (payload.eventType === 'INSERT') {
+                void handleRowEvent('INSERT', rowId);
+              } else if (payload.eventType === 'UPDATE') {
+                void handleRowEvent('UPDATE', rowId);
+              } else if (payload.eventType === 'DELETE') {
+                handleDelete(rowId);
+              }
+            },
+          )
+          .subscribe((status: string) => {
             if (!active) return;
-            const newRow = payload.new as { id?: unknown } | null;
-            const oldRow = payload.old as { id?: unknown } | null;
-            const rowId =
-              typeof newRow?.id === 'string'
-                ? newRow.id
-                : typeof oldRow?.id === 'string'
-                  ? oldRow.id
-                  : null;
-            if (!rowId) {
-              scheduleSync();
-              return;
-            }
-            if (payload.eventType === 'INSERT') {
-              void handleRowEvent('INSERT', rowId);
-            } else if (payload.eventType === 'UPDATE') {
-              void handleRowEvent('UPDATE', rowId);
-            } else if (payload.eventType === 'DELETE') {
-              handleDelete(rowId);
-            }
-          },
-        )
-        .subscribe((status: string) => {
-          if (!active) return;
-          if (status === 'SUBSCRIBED') {
-            setRealtimeStatus('connected');
-            if (hasConnectedClassRef.current === classId) {
-              // 재연결 시 놓친 변경을 서버에서 다시 맞춘다.
-              scheduleSync();
+            if (status === 'SUBSCRIBED') {
+              setRealtimeStatus('connected');
+              if (hasConnectedClassRef.current === classId) {
+                // 재연결 시 놓친 변경을 서버에서 다시 맞춘다.
+                scheduleSync();
+              } else {
+                hasConnectedClassRef.current = classId;
+              }
+            } else if (
+              status === 'CHANNEL_ERROR' ||
+              status === 'TIMED_OUT' ||
+              status === 'CLOSED'
+            ) {
+              setRealtimeStatus('error');
             } else {
-              hasConnectedClassRef.current = classId;
+              setRealtimeStatus('connecting');
             }
-          } else if (
-            status === 'CHANNEL_ERROR' ||
-            status === 'TIMED_OUT' ||
-            status === 'CLOSED'
-          ) {
-            setRealtimeStatus('error');
-          } else {
-            setRealtimeStatus('connecting');
-          }
-        });
+          });
+      } catch {
+        if (active) setRealtimeStatus('error');
+      }
+    };
+    void start();
 
-      return () => {
-        active = false;
-        if (syncTimer) clearTimeout(syncTimer);
-        if (supabase) void supabase.removeChannel(channel);
-      };
-    } catch {
-      setRealtimeStatus('error');
-      return () => {
-        active = false;
-        if (syncTimer) clearTimeout(syncTimer);
-      };
-    }
+    return () => {
+      active = false;
+      if (syncTimer) clearTimeout(syncTimer);
+      if (supabase && channel) void supabase.removeChannel(channel);
+    };
   }, [realtimeClassId, reconnectTick, router]);
 
   function applyPendingItems() {

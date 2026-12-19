@@ -3,8 +3,7 @@ node_modules/
 out/
 .vercel/
 .env
-.env.local
-.env*.local
+.env*
 !.env.example
 *.log
 .DS_Store
@@ -14,3 +13,4 @@ test-results/
 .tools/
 *.tsbuildinfo
 next-env.d.ts
+supabase/.temp/
