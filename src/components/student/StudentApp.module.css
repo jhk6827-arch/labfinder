@@ -1,3 +1,11 @@
+.headerInner {
+  min-width: 0;
+}
+
+.headerBrand {
+  flex-shrink: 0;
+}
+
 .studentMeta {
   display: flex;
   align-items: center;
@@ -77,12 +85,24 @@
 }
 
 @media (max-width: 760px) {
+  .headerInner {
+    flex-wrap: wrap;
+    padding-block: 9px;
+  }
+
   .studentMeta {
     gap: 7px;
   }
 
   .studentName {
-    display: none;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mainTabBar {
+    position: static;
   }
 
   .connection {
@@ -103,6 +123,10 @@
 }
 
 @media (max-width: 520px) {
+  .headerBrand small {
+    display: none;
+  }
+
   .studentMeta .class-chip {
     max-width: 126px;
     overflow: hidden;

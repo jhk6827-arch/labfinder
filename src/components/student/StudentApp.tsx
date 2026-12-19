@@ -283,8 +283,8 @@ export function StudentApp({ initialWorkspace }: StudentAppProps) {
   return (
     <div className="page">
       <header className="app-header">
-        <div className="container app-header-inner">
-          <div className="brand" aria-label="랩파인더 학생 화면">
+        <div className={`container app-header-inner ${styles.headerInner}`}>
+          <div className={`brand ${styles.headerBrand}`} aria-label="랩파인더 학생 화면">
             <span className="brand-mark">
               <FlaskConical size={21} aria-hidden="true" />
             </span>
