@@ -1,0 +1,25 @@
+.returnBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 15px;
+  border: 1px solid #dbe3ff;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: #294aa9;
+  font-size: 0.86rem;
+}
+
+.returnBar > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 640px) {
+  .returnBar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

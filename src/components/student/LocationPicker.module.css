@@ -1,0 +1,129 @@
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerRow h2 {
+  margin-bottom: 5px;
+}
+
+.headerRow p {
+  margin: 0;
+}
+
+.mapLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr);
+  gap: 17px;
+  align-items: start;
+}
+
+.selectionPanel {
+  min-height: 340px;
+  max-height: 650px;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.selectionPanel h3 {
+  margin: 4px 0 6px;
+}
+
+.selectionPanel .eyebrow {
+  margin-bottom: 8px;
+}
+
+.selectionPanel .location-tree {
+  margin-top: 14px;
+}
+
+.selectionPanel .location-tree > li > .branchRow {
+  padding-inline: 0;
+}
+
+.selectPrompt {
+  min-height: 290px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  color: var(--muted);
+}
+
+.selectPrompt h3 {
+  margin: 12px 0 5px;
+  color: var(--ink);
+}
+
+.selectPrompt p {
+  max-width: 230px;
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.listLayout {
+  min-height: 280px;
+  max-height: 560px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.confirmBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.selectedSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.selectedSummary strong {
+  overflow-wrap: anywhere;
+}
+
+.invalidSelection {
+  color: var(--danger);
+}
+
+@media (max-width: 850px) {
+  .mapLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .selectionPanel {
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .headerRow,
+  .confirmBar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .headerRow .tabs,
+  .headerRow .tab {
+    width: 100%;
+  }
+
+  .confirmBar .btn {
+    width: 100%;
+  }
+}

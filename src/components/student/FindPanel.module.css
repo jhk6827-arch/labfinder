@@ -1,0 +1,209 @@
+.searchInputWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.searchInputWrap > svg {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.searchInputWrap .input {
+  padding-left: 43px;
+  padding-right: 44px;
+}
+
+.clearSearch {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.clearSearch:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.filterRow .chip-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.viewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 17px 0 13px;
+}
+
+.viewHeader p {
+  margin: 0;
+}
+
+.refreshing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--primary);
+}
+
+.photoButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #edf0f5;
+  text-align: left;
+}
+
+.photoButton:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+.detailButton {
+  width: 100%;
+  margin-top: 13px;
+}
+
+.safetyPreview {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 11px 0 0;
+  color: var(--warning);
+  font-size: 0.77rem;
+  line-height: 1.55;
+}
+
+.safetyPreview svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.safetyPreview span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.compactList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.compactCard .equipment-body {
+  padding: 11px;
+}
+
+.compactCard .cardText {
+  min-width: 0;
+}
+
+.compactCard .equipment-body {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.compactCard .equipment-body > .cardText {
+  flex: 1;
+}
+
+.compactPhoto {
+  width: 62px;
+  height: 58px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #edf0f5;
+  color: var(--muted);
+}
+
+.compactPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.compactCard h3 {
+  margin-bottom: 3px;
+  font-size: 0.94rem;
+  white-space: normal;
+}
+
+.compactCard .equipment-location {
+  margin-bottom: 6px;
+}
+
+.compactCard .detailButton {
+  width: auto;
+  min-height: 36px;
+  margin-top: 9px;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .viewHeader,
+  .filterRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .viewHeader .tabs,
+  .viewHeader .tab {
+    width: 100%;
+  }
+
+  .viewHeader .tab {
+    padding-inline: 8px;
+    font-size: 0.79rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-box {
+    flex-direction: column;
+  }
+
+  .search-box .btn {
+    width: 100%;
+  }
+}

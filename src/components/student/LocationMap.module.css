@@ -1,0 +1,78 @@
+.highlighted {
+  z-index: 5;
+  outline: 4px solid rgba(8, 127, 140, 0.3) !important;
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.toolbar {
+  flex-wrap: wrap;
+}
+
+.zoomControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zoomButton {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+.zoomButton:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.zoomButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.zoomValue {
+  min-width: 46px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.zoomSurface {
+  position: relative;
+  min-width: 100%;
+  transform-origin: top left;
+}
+
+.hereLabel {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #172033;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+@media (max-width: 700px) {
+  .toolbarHint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlighted {
+    transform: translate(-50%, -50%);
+  }
+}

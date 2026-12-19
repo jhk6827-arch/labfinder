@@ -1,0 +1,112 @@
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 15px 0;
+}
+
+.locationBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 13px;
+  border: 1px solid #dbe3ff;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.locationBox > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.locationBox strong {
+  color: #294aa9;
+  overflow-wrap: anywhere;
+}
+
+.locationBox .btn {
+  flex: 0 0 auto;
+}
+
+.multiline {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.safetyBox {
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid #f0d890;
+  border-radius: 11px;
+  background: var(--warning-soft);
+}
+
+.safetyBox h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  color: var(--warning);
+  font-size: 0.94rem;
+}
+
+.safetyBox p {
+  margin: 0;
+  color: #6f4d0c;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.ownerActions {
+  display: flex;
+  gap: 9px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.ownerActions .btn {
+  flex: 1;
+}
+
+.readOnlyNote {
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .locationBox {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .locationBox .btn {
+    width: 100%;
+  }
+}

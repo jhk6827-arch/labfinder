@@ -1,0 +1,47 @@
+.nestedList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 5px 0 5px 19px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.locationName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.locationName svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.locationName > span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.branchRow {
+  min-height: 43px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.branchRow .locationName svg {
+  color: var(--primary);
+}
+
+.branchRow strong {
+  font-size: 0.9rem;
+}
+
+.branchRow .location-count {
+  flex: 0 0 auto;
+}

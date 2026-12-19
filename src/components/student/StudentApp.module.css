@@ -1,0 +1,120 @@
+.studentMeta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.studentName {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--warning);
+  font-size: 0.76rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.connected {
+  color: var(--success);
+}
+
+.offline {
+  color: var(--danger);
+}
+
+.mainTabBar {
+  position: sticky;
+  top: 66px;
+  z-index: 25;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(228, 233, 240, 0.9);
+  background: rgba(245, 247, 251, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.mainTabBar .tabs {
+  display: flex;
+  width: min(520px, 100%);
+  margin: 0 auto;
+}
+
+.mainTabBar .tab {
+  flex: 1;
+  min-height: 47px;
+  font-size: 0.96rem;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.toastClose {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.toastClose:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+@media (max-width: 760px) {
+  .studentMeta {
+    gap: 7px;
+  }
+
+  .studentName {
+    display: none;
+  }
+
+  .connection {
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    overflow: hidden;
+    color: transparent;
+  }
+
+  .connection svg {
+    color: var(--success);
+  }
+
+  .connection.offline svg {
+    color: var(--danger);
+  }
+}
+
+@media (max-width: 520px) {
+  .studentMeta .class-chip {
+    max-width: 126px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .connection {
+    display: none;
+  }
+
+  .mainTabBar {
+    top: 65px;
+  }
+}

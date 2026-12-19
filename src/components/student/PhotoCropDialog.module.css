@@ -1,0 +1,81 @@
+.cropDialog {
+  width: min(700px, 100%);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 18px;
+}
+
+.rangeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.controls input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--primary);
+}
+
+.rotationRow {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: #294aa9;
+}
+
+.guidance > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.guidance strong {
+  font-size: 0.88rem;
+}
+
+.guidance ul {
+  margin: 6px 0 0;
+  padding-left: 19px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .rotationRow .btn {
+    flex: 1;
+    padding-inline: 9px;
+  }
+}

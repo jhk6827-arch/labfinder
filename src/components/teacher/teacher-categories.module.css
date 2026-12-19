@@ -1,0 +1,94 @@
+.addForm {
+  display: flex;
+  gap: 9px;
+  padding: 18px 22px 22px;
+}
+
+.addForm .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.addForm .btn {
+  flex: 0 0 auto;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.inactiveRow {
+  background: #fbfbfc;
+  color: #7b8799;
+}
+
+.orderCell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.orderNumber {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #eef1f5;
+  color: #526077;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.orderButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.orderButtons :global(.icon-btn) {
+  min-height: 22px;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+}
+
+.editInput {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 0.88rem;
+  max-width: 260px;
+}
+
+.categoryName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  min-width: 120px;
+}
+
+.usageText {
+  color: var(--muted);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.actionsCell {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .addForm {
+    padding: 14px 16px 18px;
+  }
+
+  .actionsCell {
+    justify-content: flex-start;
+  }
+}
